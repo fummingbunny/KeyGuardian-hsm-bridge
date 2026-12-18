@@ -35,7 +35,7 @@ softhsm2-util --version
 
 ## 3. Open the project
 
-If you have a checkout, enter its root. Otherwise sign in to the [private repository](https://github.com/fummingbunny/KeyGuardian-hsm-bridge), choose **Code > Download ZIP** and extract it. Alternatively install Git with `sudo apt-get install -y git` in Debian and use an authorized GitHub sign-in.
+If you have a checkout, enter its root. Otherwise open the [public repository](https://github.com/fummingbunny/KeyGuardian-hsm-bridge), choose **Code > Download ZIP** and extract it. Alternatively install Git with `sudo apt-get install -y git` in Debian.
 
 ```bash
 git clone https://github.com/fummingbunny/KeyGuardian-hsm-bridge.git
