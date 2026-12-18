@@ -1,0 +1,22 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+source_dir=$(dirname "$(realpath "$0")")
+home="$HOME/.local/share/KeyGuardian-hsm-bridge"
+build="$home/build"
+mkdir -p "$home/tokens"
+export SOFTHSM2_CONF="$home/softhsm.conf"
+export LD_LIBRARY_PATH=/usr/lib/softhsm
+cd "$home"
+case "${1:-}" in
+build)
+ cmake -S "$source_dir" -B "$build" -DCMAKE_BUILD_TYPE=RelWithDebInfo
+ cmake --build "$build"
+ ctest --test-dir "$build" --output-on-failure ;;
+init)
+ if [[ -e "$SOFTHSM2_CONF" ]]; then echo "Lab already configured" >&2; exit 1; fi
+ echo "directories.tokendir = $home/tokens" > "$SOFTHSM2_CONF"
+ softhsm2-util --init-token --free --label KeyGuardian-hsm-bridge || { unlink "$SOFTHSM2_CONF"; exit 1; } ;;
+serve) exec "$build/KeyGuardian-hsm-bridge-server" "${2:-4}" ;;
+*) cd "$OLDPWD"; export KEYGUARDIAN_HSM_BRIDGE_SOCKET="$home/KeyGuardian-hsm-bridge.sock"; exec python3 "$build/KeyGuardian-hsm-bridge-client" "$@" ;;
+esac
